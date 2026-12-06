@@ -1,61 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600&display=swap');
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-:root {
-  --background: #C7D0C8;
-  --background-end: #DCE2DC;
-  --foreground: #FFFFFF;
-  --card: #0E0E0E;
-  --card-foreground: #FFFFFF;
-  --primary: #7DC95E;
-  --primary-foreground: #0E0E0E;
-  --secondary: #121212;
-  --secondary-foreground: #FFFFFF;
-  --muted: #8A8A8A;
-  --muted-foreground: #8A8A8A;
-  --accent: #7DC95E;
-  --accent-foreground: #0E0E0E;
-  --border: #1E1E1E;
-  --radius: 1.75rem;
-  --yellow: #CDC56B;
-  --coral: #D98C8C;
+/* the draft's caret: a loader while the model writes, still otherwise */
+.streaming-cursor::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: var(--space-3xs);
+  vertical-align: -0.12em;
+  background: var(--color-accent);
+  animation: caret 1s steps(2, jump-none) infinite;
+}
+@keyframes caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-background-end: var(--background-end);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary-custom: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary-custom: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted-custom: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent-custom: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border-custom: var(--border);
-  --color-yellow-custom: var(--yellow);
-  --color-coral-custom: var(--coral);
-  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+.toast-enter {
+  animation: toast-in var(--dur-short) var(--ease-out);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
-body {
-  background: linear-gradient(135deg, var(--background) 0%, var(--background-end) 100%);
-  background-attachment: fixed;
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  min-height: 100vh;
+/* the pinned run: the screen holds while the steps scroll past it */
+.pinned-visual {
+  position: sticky;
+  top: calc(var(--banner-height) + var(--space-lg));
+}
+@media (max-width: 60rem) {
+  .pinned-visual { position: relative; top: auto; }
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #2a2a2a transparent;
+.display-s { font-size: var(--text-display-s); }
+
+/* a genuine sequence: the ol numbers itself */
+.steps { counter-reset: step; list-style: none; margin: 0; padding: 0; }
+.steps > li { counter-increment: step; }
+.steps > li::before {
+  content: counter(step);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-::selection {
-  background-color: rgba(125, 201, 94, 0.3);
-  color: #ffffff;
-}
+/* the ink band carries its own focus ring: the default ring is tuned for the paper */
+.bg-ink { --color-focus: var(--band-focus); }
+
+/* long document: ruled clauses part by the section steps, varied */
+.doc > section + section { margin-top: var(--section-gap-s); }
+.doc > section:nth-child(even) { margin-top: var(--section-gap); }
+
+/* section heads keep long clause words inside the measure */
+.text-section { overflow-wrap: break-word; min-width: 0; }

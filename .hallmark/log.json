@@ -1,0 +1,31 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "theme": "Spore",
+  "shape": "Map / Diagram",
+  "axes": "dark / roman-serif / warm",
+  "hero": "Settled",
+  "nav": "edge-aligned bar",
+  "footer": "colophon block",
+  "imagery": "screenshots 3 (capture.mjs), tightly cropped into frames",
+  "entry": "a job-seeker arrives with a job post and leaves with a tailored email in their own Gmail",
+  "fingerprint": "heading: left margin \u00b7 body: two-column asymmetric \u00b7 dividers: hairline, weight varied by seam \u00b7 buttons: solid \u00b7 images: tightly cropped \u00b7 reveal: none",
+  "sections": [
+   "hero",
+   "feature run",
+   "trust rows",
+   "numbered steps",
+   "ink close",
+   "footer"
+  ],
+  "signature": "the draft pane held on the lit compose screen while the three steps scroll past it",
+  "waived": [
+   "77",
+   "44c",
+   "79"
+  ],
+  "prompt": "Full Hallmark redesign of AI Job Apply: landing/login, signed-in workspace and legal pages, preserving existing functionality.",
+  "date": "2026-12-06"
+ }
+]

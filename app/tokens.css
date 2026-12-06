@@ -1,0 +1,169 @@
+/* Hallmark · shape: Map / Diagram (draw 0faf0e) · genre: atmospheric · theme: Spore (deal 1/3, seed job-application-email-tool-b2e7·827b59a8·2026-12-06·r0) · redesign: full
+ * hero: Settled (/), Banner (/privacy), Banner (/terms) · shape: Map / Diagram (/), app screen (workspace), Long Document (/privacy, /terms) · nav: edge-aligned bar (draw's search-led bar swapped: the page has no search) · footer: colophon block · imagery: screenshots 3 (capture.mjs) · signature: the draft pane held on the lit compose screen while the three steps scroll past it · spore: cellar (dark) / lab (light), accent re-hued to the brand green 136
+ * modes: light+dark · posture: committed · axes: dark/roman-serif/warm · contrast: pass · fold: pass · v2.0.0
+ * Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, an email tool could wear any dark skin; the draft letter and the ruled ledger are the product's own objects, set in the brand green on cellar grain
+ * Hallmark · light accent derives darker than the +5-10% recipe because the brand green at L76 fails 4.5:1 on cream; the requirement wins over the recipe (dark-mode.md)
+ */
+/* Hallmark · answered F19 · three weights in running use: Young Serif 400, Manrope 400 and 600 */
+/* Hallmark · dismissed 49 · the resume notice and the attachment dropzone are multi-line blocks, not single-line controls */
+/* Hallmark · dismissed 59 · the privacy policy's ten numbered clauses are the owner's legal structure, not a section rhythm choice */
+/* Hallmark · waive 77 · body text is capped at a 65ch reading measure in the legal pages · legal prose should not run wider than a readable line */
+/* Hallmark · waive 44c · privacy and terms open with a title, a back action and the first clause · a legal document has no hero visual to fill the screen */
+/* Hallmark · waive 79 · on / the Settled hero centres both columns in the full screen; on the legal pages the band leads into clause one · the space is posture balance and document flow, not an empty section */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
+  --color-error: var(--error);
+  --color-band-sub: var(--band-sub);
+  --font-display: var(--face-display);
+  --font-body: var(--face-body);
+  --radius-card: var(--r-card);
+  --radius-pill: var(--r-pill);
+  --radius-input: var(--r-input);
+  --shadow-card: var(--lift);
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  color-scheme: light;
+  /* lab: cream paper, grain multiplied, brand green deep enough for cream */
+  --paper: oklch(94% 0.02 85);
+  --paper-2: oklch(90% 0.022 85);
+  --paper-3: oklch(86% 0.024 80);
+  --ink: oklch(17% 0.015 60);
+  --ink-2: oklch(28% 0.015 60);
+  --muted: oklch(45% 0.015 65);
+  --rule: oklch(78% 0.02 80);
+  --accent: oklch(52% 0.14 136);
+  --accent-2: oklch(45% 0.13 136);
+  --accent-ink: oklch(97% 0.01 136);
+  --focus: oklch(48% 0.16 136);
+  --error: oklch(48% 0.16 27);
+  --band-sub: oklch(80% 0.02 85);
+  --band-focus: oklch(76% 0.13 136);
+  --face-display: "Young Serif", Georgia, serif;
+  --face-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --r-card: 14px;
+  --r-pill: 999px;
+  --r-input: 0px;
+  --lift: 0 1px 2px oklch(20% 0.01 60 / 0.05);
+  --grain: 0.06;
+  --grain-blend: multiply;
+  --tracking-display: -0.012em;
+  --display-weight: 400;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+  --banner-height: 64px;
+}
+
+[data-mode="dark"] {
+  /* cellar: coffee-ground black warmed toward brown, parchment ink, brand green lifted */
+  color-scheme: dark;
+  --paper: oklch(15% 0.012 60);
+  --paper-2: oklch(19% 0.014 58);
+  --paper-3: oklch(24% 0.02 50);
+  --ink: oklch(93% 0.022 85);
+  --ink-2: oklch(84% 0.022 78);
+  --muted: oklch(67% 0.02 70);
+  --rule: oklch(31% 0.016 60);
+  --accent: oklch(76% 0.13 136);
+  --accent-2: oklch(84% 0.1 136);
+  --accent-ink: oklch(15% 0.012 60);
+  --focus: oklch(80% 0.12 136);
+  --error: oklch(72% 0.15 27);
+  --band-sub: oklch(30% 0.015 60);
+  --band-focus: oklch(48% 0.16 136);
+  --lift: none;
+  --grain: 0.15;
+  --grain-blend: screen;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --paper: oklch(15% 0.012 60);
+    --paper-2: oklch(19% 0.014 58);
+    --paper-3: oklch(24% 0.02 50);
+    --ink: oklch(93% 0.022 85);
+    --ink-2: oklch(84% 0.022 78);
+    --muted: oklch(67% 0.02 70);
+    --rule: oklch(31% 0.016 60);
+    --accent: oklch(76% 0.13 136);
+    --accent-2: oklch(84% 0.1 136);
+    --accent-ink: oklch(15% 0.012 60);
+    --focus: oklch(80% 0.12 136);
+    --error: oklch(72% 0.15 27);
+  --band-sub: oklch(30% 0.015 60);
+  --band-focus: oklch(48% 0.16 136);
+    --lift: none;
+    --grain: 0.15;
+    --grain-blend: screen;
+  }
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 96px;
+    --gap-columns: 16px;
+  }
+}

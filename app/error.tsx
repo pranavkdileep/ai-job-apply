@@ -1,33 +1,30 @@
 "use client";
 
-import React from "react";
+import { useEffect } from "react";
 
-export default function GlobalError({
+export default function ErrorBoundary({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-6"
-      style={{ background: "linear-gradient(135deg, #C7D0C8, #DCE2DC)" }}
-    >
-      <div className="bg-card rounded-[28px] p-10 shadow-2xl max-w-md w-full text-center flex flex-col items-center gap-6">
-        <div className="h-14 w-14 rounded-full bg-coral-custom/15 flex items-center justify-center">
-          <span className="text-2xl">!</span>
+    <div className="flex min-h-dvh items-center justify-center px-6">
+      <div className="well grained flex w-full max-w-md flex-col items-center gap-6 p-10 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-pill bg-paper-3 font-display text-2xl text-error">
+          !
         </div>
         <div>
-          <h2 className="text-xl font-bold text-white mb-2">Something went wrong</h2>
-          <p className="text-sm" style={{ color: "#8A8A8A" }}>
-            An unexpected error occurred. Please try again.
-          </p>
+          <h2 className="mb-2 text-title">Something went wrong</h2>
+          <p className="text-sm text-muted">An unexpected error occurred. Please try again.</p>
         </div>
-        <button
-          onClick={reset}
-          className="px-6 py-3 rounded-full bg-primary-custom text-card font-bold hover:opacity-90 transition-all"
-        >
-          Try Again
+        <button type="button" onClick={reset} className="btn">
+          Try again
         </button>
       </div>
     </div>

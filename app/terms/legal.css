@@ -1,0 +1,3 @@
+/* Hallmark · shape: Long Document (/privacy, /terms) · genre: atmospheric · theme: Spore (deal 1/3) · redesign: full · v2.0.0 */
+/* long-document clauses: long head words stay inside the measure */
+h2.clause-head { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }

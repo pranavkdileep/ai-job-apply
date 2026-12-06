@@ -100,8 +100,8 @@ export async function GET(req: Request) {
     await createSession(userId);
 
     return NextResponse.redirect(baseUrl);
-  } catch {
-    console.error("OAuth callback error");
+  } catch (err) {
+    console.error("OAuth callback error:", err);
     return NextResponse.redirect(`${baseUrl}?auth_error=server_error`);
   }
 }

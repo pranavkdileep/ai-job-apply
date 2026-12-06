@@ -1,0 +1,26 @@
+{
+  "scanned": "2026-12-06",
+  "findings": {
+    "fonts": "Manrope 400-800 via Google Fonts @import (app/globals.css:1, same in HEAD); system mono stack (app/globals.css:75)",
+    "palette": "role tokens :root + .dark (app/globals.css:6-53); brand values from public/icon.svg (#7DC95E -> #5aa83e, #CDC56B, #D98C8C) and HEAD named tokens --primary/--yellow/--coral (HEAD app/globals.css:9-19)",
+    "motion": "CSS keyframes only, fade-up/toast-in/shimmer + reduced-motion block (app/globals.css:124-183); no motion library in package.json",
+    "spacing": "Tailwind v4 default 4pt scale (@tailwindcss/postcss, postcss.config.mjs); radius token --radius 1.5rem (app/globals.css:28)",
+    "framework": "Next.js 16.2.9 app router, React 19.2.4, proxy.ts (ex-middleware.ts); MongoDB Atlas via lib/db.ts",
+    "brand": "public/icon.svg + icon.png/192/512/apple-icon (envelope+rocket mark), Manrope face, green/yellow/coral anchors",
+    "house_rules": "AGENTS.md: read node_modules/next/dist/docs before writing Next code; CLAUDE.md imports AGENTS.md",
+    "product": "dev server :3000 and production build :3001 both live; Atlas DB reachable (6 users, 50 applications)"
+  },
+  "preserve": [
+    "brand mark (public/icon.svg) and green/yellow/coral anchors",
+    "Manrope face",
+    "every route, link, field, handler, id and prop (content + wiring)",
+    "Tailwind v4 token approach (@theme inline)"
+  ],
+  "introduce": [
+    "Hallmark shape, theme deal, gates and stamp",
+    "tokens.css + base.css scaffold beside globals.css",
+    "hero discipline and section rhythm on the landing",
+    "app-screen density, states and shell rules on the workspace",
+    "photo/product slots with credits"
+  ]
+}
