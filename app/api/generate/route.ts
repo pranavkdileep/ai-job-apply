@@ -1,5 +1,5 @@
-import { createGateway, streamText } from "ai";
-import type { GatewayModelId, LanguageModel } from "ai";
+import { streamText } from "ai";
+import type { LanguageModel } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createAnthropic } from "@ai-sdk/anthropic";
@@ -22,12 +22,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    const { jobDescription, image, provider, model, apiKey } = (await req.json()) as {
+    const { jobDescription, image, provider, model, apiKey, baseURL } = (await req.json()) as {
       jobDescription?: string;
       image?: string;
       provider?: string;
       model?: string;
       apiKey?: string;
+      baseURL?: string;
     };
 
     if (!jobDescription && !image) {
@@ -64,18 +65,34 @@ export async function POST(req: Request) {
       );
     }
 
-    if (provider !== "vercel" && provider !== "public" && (!model || !apiKey)) {
+    if (provider !== "custom" && provider !== "public" && (!model || !apiKey)) {
       return NextResponse.json(
         { error: "Missing LLM configuration (model or API key)." },
         { status: 400 }
       );
     }
 
-    if (provider === "vercel" && !model) {
+    if (provider === "custom" && (!model || !baseURL)) {
       return NextResponse.json(
-        { error: "Missing model name." },
+        { error: "Custom provider requires a base URL and model name." },
         { status: 400 }
       );
+    }
+
+    let normalizedBaseURL: string | undefined;
+    if (provider === "custom") {
+      try {
+        const parsed = new URL(baseURL!);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          throw new Error("invalid protocol");
+        }
+        normalizedBaseURL = parsed.toString().replace(/\/+$/, "");
+      } catch {
+        return NextResponse.json(
+          { error: "Enter a valid base URL (for example https://api.example.com/v1)." },
+          { status: 400 }
+        );
+      }
     }
 
     let modelInstance: LanguageModel;
@@ -98,9 +115,12 @@ export async function POST(req: Request) {
       } else if (provider === "anthropic") {
         const anthropic = createAnthropic({ apiKey });
         modelInstance = anthropic(model!);
-      } else if (provider === "vercel") {
-        const gatewayModel = model as GatewayModelId;
-        modelInstance = apiKey ? createGateway({ apiKey })(gatewayModel) : gatewayModel;
+      } else if (provider === "custom") {
+        const customOpenAI = createOpenAI({
+          baseURL: normalizedBaseURL,
+          apiKey: apiKey || "no-key",
+        });
+        modelInstance = customOpenAI(model!);
       } else {
         return NextResponse.json({ error: "Unsupported provider." }, { status: 400 });
       }

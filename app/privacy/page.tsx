@@ -82,7 +82,7 @@ export default function PrivacyPolicy() {
                   that you initiate through the app.
                 </li>
                 <li>
-                  <strong className="font-semibold text-ink">LLM Providers you configure (OpenAI, Anthropic, Google, or Vercel):</strong>{" "}
+                  <strong className="font-semibold text-ink">LLM Providers you configure (OpenAI, Anthropic, Google, or a custom OpenAI-compatible endpoint):</strong>{" "}
                   When you connect an LLM provider, the resume text and job details you submit, together
                   with your Google account name and email used for personalization, are transmitted to
                   that provider to generate your email draft.
@@ -148,8 +148,9 @@ export default function PrivacyPolicy() {
                 </li>
                 <li>
                   <strong className="font-semibold text-ink">LLM Providers (user-configured):</strong> OpenAI, Anthropic,
-                  Google, or Vercel, used to generate email content. Your API key is sent directly from
-                  your browser; we do not proxy or store it.
+                  Google, or a custom OpenAI-compatible endpoint you specify, used to generate email
+                  content. The API key and endpoint URL you configure are kept in your browser and used
+                  only to call that provider for the request; they are not stored in our database.
                 </li>
               </ul>
             </section>

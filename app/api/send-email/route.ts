@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/db";
 import { rateLimit } from "@/lib/rateLimit";
 import { ObjectId } from "mongodb";
 import nodemailer from "nodemailer";
+import { getResumePdf } from "@/lib/resumePdf";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
     const subject = formData.get("subject");
     const body = formData.get("body");
     const resumePdf = formData.get("resumePdf");
+    const attachStoredResume = formData.get("attachStoredResume") !== "false";
 
     if (typeof to !== "string" || typeof subject !== "string" || typeof body !== "string" || !to || !subject || !body) {
       return NextResponse.json(
@@ -135,6 +137,15 @@ export async function POST(req: Request) {
         content: resumeBuffer,
         contentType: "application/pdf",
       });
+    } else if (attachStoredResume) {
+      const stored = await getResumePdf(user._id);
+      if (stored) {
+        attachments.push({
+          filename: stored.filename || "resume.pdf",
+          content: Buffer.from(stored.data.value()),
+          contentType: stored.contentType,
+        });
+      }
     }
 
     const mailOptions = {

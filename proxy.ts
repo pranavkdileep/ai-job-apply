@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const protectedRoutes = ["/api/send-email", "/api/generate", "/api/account"];
+const protectedRoutes = [
+  "/api/send-email",
+  "/api/generate",
+  "/api/account",
+  "/api/resume/pdf",
+];
 const protectedPostRoutes = ["/api/resume"];
 
 export function proxy(request: NextRequest) {

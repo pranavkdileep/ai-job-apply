@@ -21,6 +21,7 @@ export async function DELETE() {
 
     await db.collection("sessions").deleteMany({ userId });
     await db.collection("applications").deleteMany({ userId });
+    await db.collection("resume_files").deleteMany({ userId });
     await db.collection("users").deleteOne({ _id: new ObjectId(userId) });
 
     const res = NextResponse.json({ success: true });

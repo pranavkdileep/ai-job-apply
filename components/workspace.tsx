@@ -12,6 +12,7 @@ import {
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 import { Toast } from "./toast";
+import { ConfirmDialog } from "./confirm-dialog";
 import { Compose } from "./compose";
 import { Applications } from "./applications";
 import { ResumeEditor } from "./resume-editor";
@@ -51,7 +52,33 @@ export function Workspace({
   const [tab, setTab] = useState<Tab>("compose");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [dirtyTabs, setDirtyTabs] = useState<Record<Tab, boolean>>({
+    compose: false,
+    applications: false,
+    resume: false,
+    settings: false,
+  });
+  const [pendingNav, setPendingNav] = useState<Tab | "logout" | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const anyDirty = Object.values(dirtyTabs).some(Boolean);
+
+  const setTabDirty = useCallback((id: Tab, dirty: boolean) => {
+    setDirtyTabs((prev) => (prev[id] === dirty ? prev : { ...prev, [id]: dirty }));
+  }, []);
+
+  const markComposeDirty = useCallback(
+    (dirty: boolean) => setTabDirty("compose", dirty),
+    [setTabDirty]
+  );
+  const markResumeDirty = useCallback(
+    (dirty: boolean) => setTabDirty("resume", dirty),
+    [setTabDirty]
+  );
+  const markSettingsDirty = useCallback(
+    (dirty: boolean) => setTabDirty("settings", dirty),
+    [setTabDirty]
+  );
 
   const notify: Notify = useCallback((type, text) => {
     setNotice({ type, text });
@@ -69,7 +96,17 @@ export function Workspace({
     window.scrollTo({ top: 0 });
   }, [tab]);
 
-  const logout = async () => {
+  useEffect(() => {
+    if (!anyDirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [anyDirty]);
+
+  const doLogout = useCallback(async () => {
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -79,7 +116,40 @@ export function Workspace({
     } finally {
       setLoggingOut(false);
     }
+  }, [notify, onLoggedOut]);
+
+  const logout = () => {
+    if (anyDirty) {
+      setPendingNav("logout");
+      return;
+    }
+    void doLogout();
   };
+
+  const requestTab = useCallback(
+    (next: Tab) => {
+      if (next === tab) return;
+      if (dirtyTabs[tab]) {
+        setPendingNav(next);
+        return;
+      }
+      setTab(next);
+    },
+    [tab, dirtyTabs]
+  );
+
+  const confirmDiscard = useCallback(() => {
+    if (!pendingNav) return;
+    const from = tab;
+    const next = pendingNav;
+    setDirtyTabs((prev) => ({ ...prev, [from]: false }));
+    setPendingNav(null);
+    if (next === "logout") {
+      void doLogout();
+    } else {
+      setTab(next);
+    }
+  }, [pendingNav, tab, doLogout]);
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -93,7 +163,7 @@ export function Workspace({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => requestTab(item.id)}
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-3 rounded-pill px-3 py-2 text-sm font-semibold transition-colors duration-[var(--dur-short)] ${
                   active
@@ -168,7 +238,7 @@ export function Workspace({
               <ThemeToggle />
               <button
                 type="button"
-                onClick={() => setTab("settings")}
+                onClick={() => requestTab("settings")}
                 className="rounded-pill transition-opacity duration-[var(--dur-short)] hover:opacity-80"
                 aria-label="Open account settings"
               >
@@ -191,15 +261,19 @@ export function Workspace({
             <Compose
               user={user}
               notify={notify}
-              onOpenResume={() => setTab("resume")}
-              onOpenSettings={() => setTab("settings")}
+              onOpenResume={() => requestTab("resume")}
+              onOpenSettings={() => requestTab("settings")}
+              onDirtyChange={markComposeDirty}
             />
           )}
-          {tab === "applications" && <Applications onCompose={() => setTab("compose")} />}
+          {tab === "applications" && <Applications onCompose={() => requestTab("compose")} />}
           {tab === "resume" && (
             <ResumeEditor
               notify={notify}
               onSaved={(hasResume) => onUserChange({ ...user, hasResume })}
+              onDirtyChange={markResumeDirty}
+              pdf={user.resumePdf}
+              onPdfChanged={(resumePdf) => onUserChange({ ...user, resumePdf })}
             />
           )}
           {tab === "settings" && (
@@ -208,6 +282,7 @@ export function Workspace({
               notify={notify}
               onLoggedOut={onLoggedOut}
               onAccountDeleted={onLoggedOut}
+              onDirtyChange={markSettingsDirty}
             />
           )}
         </main>
@@ -224,7 +299,7 @@ export function Workspace({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => requestTab(item.id)}
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-1 flex-col items-center gap-1 rounded-pill py-1.5 text-xs font-semibold transition-colors duration-[var(--dur-short)] ${
                   active ? "text-accent" : "text-muted"
@@ -245,6 +320,20 @@ export function Workspace({
       </nav>
 
       <Toast notice={notice} />
+
+      <ConfirmDialog
+        open={pendingNav !== null}
+        title={pendingNav === "logout" ? "Sign out without saving?" : "Leave without saving?"}
+        description={
+          pendingNav === "logout"
+            ? "You have unsaved changes. Signing out now will lose them."
+            : "You have unsaved changes on this page. If you leave now, they will be lost."
+        }
+        confirmLabel={pendingNav === "logout" ? "Sign out" : "Discard changes"}
+        cancelLabel={pendingNav === "logout" ? "Stay signed in" : "Keep editing"}
+        onConfirm={confirmDiscard}
+        onCancel={() => setPendingNav(null)}
+      />
     </div>
   );
 }

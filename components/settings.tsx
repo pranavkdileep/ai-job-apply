@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { Notify, SessionUser } from "./types";
 
-type LLMProvider = "public" | "openai" | "google" | "anthropic" | "vercel";
+type LLMProvider = "public" | "openai" | "google" | "anthropic" | "custom";
 
 const PROVIDERS: {
   id: LLMProvider;
@@ -50,10 +50,10 @@ const PROVIDERS: {
     description: "Bring your own Claude key.",
   },
   {
-    id: "vercel",
-    label: "Vercel",
-    hint: "AI Gateway",
-    description: "Gateway models, key optional.",
+    id: "custom",
+    label: "Custom",
+    hint: "OpenAI-compatible",
+    description: "Any compatible endpoint via base URL.",
   },
 ];
 
@@ -61,14 +61,14 @@ const MODEL_HINTS: Record<Exclude<LLMProvider, "public">, string> = {
   openai: "gpt-4o, gpt-4o-mini, gpt-4.1",
   google: "gemini-2.0-flash, gemini-1.5-pro",
   anthropic: "claude-3-5-sonnet-20240620, claude-3-haiku-20240307",
-  vercel: "openai/gpt-5.5, anthropic/claude-sonnet-4.5, google/gemini-2.5-pro",
+  custom: "llama-3.3-70b, mistral-large, qwen2.5-72b",
 };
 
 const DEFAULT_MODELS: Record<Exclude<LLMProvider, "public">, string> = {
   openai: "gpt-4o",
   google: "gemini-1.5-flash",
   anthropic: "claude-3-5-sonnet-20240620",
-  vercel: "openai/gpt-5.5",
+  custom: "",
 };
 
 function readSavedProvider(): LLMProvider {
@@ -87,19 +87,38 @@ export function Settings({
   notify,
   onLoggedOut,
   onAccountDeleted,
+  onDirtyChange,
 }: {
   user: SessionUser;
   notify: Notify;
   onLoggedOut: () => void;
   onAccountDeleted: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const [provider, setProvider] = useState<LLMProvider>(readSavedProvider);
   const [model, setModel] = useState(() => readSaved("ai-job-apply-model"));
+  const [baseUrl, setBaseUrl] = useState(() => readSaved("ai-job-apply-base-url"));
   const [apiKey, setApiKey] = useState(() => readSaved("ai-job-apply-key"));
   const [showKey, setShowKey] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const savedRef = useRef({
+    provider: readSavedProvider(),
+    model: readSaved("ai-job-apply-model"),
+    baseUrl: readSaved("ai-job-apply-base-url"),
+    apiKey: readSaved("ai-job-apply-key"),
+  });
+
+  useEffect(() => {
+    const saved = savedRef.current;
+    onDirtyChange(
+      provider !== saved.provider ||
+        model !== saved.model ||
+        baseUrl !== saved.baseUrl ||
+        apiKey !== saved.apiKey
+    );
+  }, [provider, model, baseUrl, apiKey, onDirtyChange]);
 
   const chooseProvider = (next: LLMProvider) => {
     setProvider(next);
@@ -112,13 +131,33 @@ export function Settings({
       notify("error", "Add a model name first.");
       return;
     }
-    if (provider !== "public" && provider !== "vercel" && !apiKey.trim()) {
+    if (provider === "custom") {
+      if (!baseUrl.trim()) {
+        notify("error", "Add the base URL for your custom endpoint.");
+        return;
+      }
+      try {
+        new URL(baseUrl.trim());
+      } catch {
+        notify("error", "Enter a valid base URL (for example https://api.example.com/v1).");
+        return;
+      }
+    }
+    if (provider !== "public" && provider !== "custom" && !apiKey.trim()) {
       notify("error", "Add an API key for this provider.");
       return;
     }
     localStorage.setItem("ai-job-apply-provider", provider);
     localStorage.setItem("ai-job-apply-model", model);
+    localStorage.setItem("ai-job-apply-base-url", provider === "custom" ? baseUrl.trim() : "");
     localStorage.setItem("ai-job-apply-key", apiKey);
+    savedRef.current = {
+      provider,
+      model,
+      baseUrl: provider === "custom" ? baseUrl.trim() : "",
+      apiKey,
+    };
+    onDirtyChange(false);
     notify("success", "AI settings saved in this browser.");
   };
 
@@ -212,6 +251,27 @@ export function Settings({
             </p>
           ) : (
             <div className="space-y-[var(--space-md)]">
+              {provider === "custom" && (
+                <div>
+                  <label htmlFor="base-url" className="label">
+                    Base URL
+                  </label>
+                  <input
+                    id="base-url"
+                    type="url"
+                    value={baseUrl}
+                    onChange={(event) => setBaseUrl(event.target.value)}
+                    placeholder="https://api.example.com/v1"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="field"
+                  />
+                  <p className="help">
+                    The OpenAI-compatible endpoint root, usually ending in /v1.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <label htmlFor="model" className="label">
                   Model name
@@ -221,7 +281,7 @@ export function Settings({
                   type="text"
                   value={model}
                   onChange={(event) => setModel(event.target.value)}
-                  placeholder={DEFAULT_MODELS[provider]}
+                  placeholder={DEFAULT_MODELS[provider] || "model-name"}
                   className="field"
                 />
                 <p className="help">Suggestions: {MODEL_HINTS[provider]}</p>
@@ -230,10 +290,8 @@ export function Settings({
               <div>
                 <label htmlFor="api-key" className="label">
                   API key
-                  {provider === "vercel" && (
-                    <span className="ml-1 font-normal text-muted">
-                      (optional with server gateway)
-                    </span>
+                  {provider === "custom" && (
+                    <span className="ml-1 font-normal text-muted">(optional)</span>
                   )}
                 </label>
                 <div className="relative">

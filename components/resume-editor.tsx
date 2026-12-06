@@ -2,16 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, FileText, Info, Loader2, Lock, Sparkles, Upload } from "lucide-react";
-import type { Notify } from "./types";
+import { ResumePdfCard } from "./resume-pdf-card";
+import type { Notify, ResumePdfInfo } from "./types";
 
 const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
 export function ResumeEditor({
   notify,
   onSaved,
+  onDirtyChange,
+  pdf,
+  onPdfChanged,
 }: {
   notify: Notify;
   onSaved: (hasResume: boolean) => void;
+  onDirtyChange: (dirty: boolean) => void;
+  pdf: ResumePdfInfo | null;
+  onPdfChanged: (pdf: ResumePdfInfo | null) => void;
 }) {
   const [resumeText, setResumeText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -22,6 +29,7 @@ export function ResumeEditor({
     null
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const savedTextRef = useRef("");
 
   useEffect(() => {
     let cancelled = false;
@@ -29,7 +37,11 @@ export function ResumeEditor({
       try {
         const res = await fetch("/api/resume");
         const data = await res.json().catch(() => ({}));
-        if (!cancelled && res.ok) setResumeText(data.resume || "");
+        if (!cancelled && res.ok) {
+          const text = data.resume || "";
+          savedTextRef.current = text;
+          setResumeText(text);
+        }
       } catch {
         if (!cancelled) notify("error", "Couldn't load your resume.");
       } finally {
@@ -41,6 +53,10 @@ export function ResumeEditor({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    onDirtyChange(!loading && resumeText !== savedTextRef.current);
+  }, [resumeText, loading, onDirtyChange]);
 
   const importPdf = async (file: File) => {
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
@@ -75,6 +91,26 @@ export function ResumeEditor({
       setResumeText(data.text || "");
       setImportMeta({ pages: data.pages ?? 0, characters: data.characters ?? 0 });
       notify("success", "PDF imported. Review the text, then save.");
+
+      if (!pdf) {
+        try {
+          const pdfForm = new FormData();
+          pdfForm.append("file", file);
+          const pdfRes = await fetch("/api/resume/pdf", { method: "POST", body: pdfForm });
+          if (pdfRes.ok) {
+            const pdfData = await pdfRes.json().catch(() => ({}));
+            if (pdfData.pdf) {
+              onPdfChanged({
+                filename: pdfData.pdf.filename,
+                size: pdfData.pdf.size,
+                updatedAt: pdfData.pdf.updatedAt,
+              });
+            }
+          }
+        } catch {
+          /* text import already succeeded; PDF saving is best-effort */
+        }
+      }
     } catch (err) {
       notify(
         "error",
@@ -99,6 +135,7 @@ export function ResumeEditor({
         throw new Error(data.error || "Couldn't save your resume.");
       }
       onSaved(Boolean(resumeText.trim()));
+      savedTextRef.current = resumeText;
       notify("success", "Resume saved.");
     } catch (err) {
       notify("error", err instanceof Error ? err.message : "Couldn't save your resume.");
@@ -207,6 +244,8 @@ export function ResumeEditor({
         </section>
 
         <aside className="space-y-[var(--space-md)]">
+          <ResumePdfCard pdf={pdf} notify={notify} onChanged={onPdfChanged} />
+
           <div
             role="button"
             tabIndex={0}

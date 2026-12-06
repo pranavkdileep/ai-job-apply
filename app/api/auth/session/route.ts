@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
+import { getResumePdfMeta } from "@/lib/resumePdf";
 
 export async function GET() {
   try {
@@ -8,6 +9,8 @@ export async function GET() {
       return NextResponse.json({ user: null });
     }
 
+    const pdf = await getResumePdfMeta(user._id);
+
     return NextResponse.json({
       user: {
         id: user._id.toString(),
@@ -15,6 +18,9 @@ export async function GET() {
         name: user.name,
         picture: user.picture,
         hasResume: !!user.resume,
+        resumePdf: pdf
+          ? { filename: pdf.filename, size: pdf.size, updatedAt: pdf.updatedAt.toISOString() }
+          : null,
       },
     });
   } catch (err) {

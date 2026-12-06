@@ -51,11 +51,13 @@ export function Compose({
   notify,
   onOpenResume,
   onOpenSettings,
+  onDirtyChange,
 }: {
   user: SessionUser;
   notify: Notify;
   onOpenResume: () => void;
   onOpenSettings: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const [jobDescription, setJobDescription] = useState("");
   const [image, setImage] = useState<string | null>(null);
@@ -69,6 +71,7 @@ export function Compose({
   const [emailBody, setEmailBody] = useState("");
 
   const [resumePdf, setResumePdf] = useState<File | null>(null);
+  const [attachStored, setAttachStored] = useState(true);
   const [isSending, setIsSending] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -116,6 +119,17 @@ export function Compose({
     return () => clearTimeout(timer);
   }, [copied]);
 
+  useEffect(() => {
+    const dirty =
+      Boolean(jobDescription.trim()) ||
+      Boolean(image) ||
+      Boolean(recipient.trim()) ||
+      Boolean(subject.trim()) ||
+      Boolean(emailBody.trim()) ||
+      Boolean(resumePdf);
+    onDirtyChange(dirty && !isSending);
+  }, [jobDescription, image, recipient, subject, emailBody, resumePdf, isSending, onDirtyChange]);
+
   const clearImage = () => {
     setImage(null);
     setImageName(null);
@@ -139,18 +153,25 @@ export function Compose({
     const savedProvider = localStorage.getItem("ai-job-apply-provider") || "public";
     const savedModel = localStorage.getItem("ai-job-apply-model") || "";
     const savedKey = localStorage.getItem("ai-job-apply-key") || "";
+    const savedBaseUrl = localStorage.getItem("ai-job-apply-base-url") || "";
 
     if (
-      (savedProvider !== "vercel" && savedProvider !== "public" && !savedKey) ||
-      !["public", "openai", "google", "anthropic", "vercel"].includes(savedProvider)
+      (savedProvider !== "public" && savedProvider !== "custom" && !savedKey) ||
+      !["public", "openai", "google", "anthropic", "custom"].includes(savedProvider)
     ) {
       notify("error", "Set up an AI provider in Settings first.");
       onOpenSettings();
       return;
     }
 
-    if (savedProvider !== "public" && !savedModel) {
+    if (!["public", "custom"].includes(savedProvider) && !savedModel) {
       notify("error", "Add a model name in Settings first.");
+      onOpenSettings();
+      return;
+    }
+
+    if (savedProvider === "custom" && (!savedModel || !savedBaseUrl)) {
+      notify("error", "Add a base URL and model for your custom provider in Settings.");
       onOpenSettings();
       return;
     }
@@ -171,6 +192,7 @@ export function Compose({
           provider: savedProvider,
           model: savedModel,
           apiKey: savedKey || undefined,
+          baseURL: savedProvider === "custom" ? savedBaseUrl : undefined,
         }),
       });
 
@@ -231,7 +253,11 @@ export function Compose({
       formData.append("to", recipient.trim());
       formData.append("subject", subject.trim());
       formData.append("body", emailBody);
-      if (resumePdf) formData.append("resumePdf", resumePdf);
+      if (resumePdf) {
+        formData.append("resumePdf", resumePdf);
+      } else {
+        formData.append("attachStoredResume", attachStored ? "true" : "false");
+      }
 
       const res = await fetch("/api/send-email", {
         method: "POST",
@@ -246,6 +272,7 @@ export function Compose({
         setEmailBody("");
         setGeneratedRaw("");
         setResumePdf(null);
+        setAttachStored(true);
         if (pdfInputRef.current) pdfInputRef.current.value = "";
       } else {
         notify("error", data.error || "Failed to send the email.");
@@ -522,7 +549,7 @@ export function Compose({
                       <FileText className="h-4 w-4 shrink-0 text-muted" />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink">{resumePdf.name}</p>
-                        <p className="text-sm text-muted">Attached as a PDF</p>
+                        <p className="text-sm text-muted">One-off attachment for this email</p>
                       </div>
                     </div>
                     <button
@@ -537,6 +564,39 @@ export function Compose({
                       <X className="h-4 w-4" />
                     </button>
                   </div>
+                ) : user.resumePdf ? (
+                  <div className="well flex items-center justify-between gap-3 p-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <FileText className="h-4 w-4 shrink-0 text-accent" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {user.resumePdf.filename}
+                        </p>
+                        <p className="text-sm text-muted">
+                          {attachStored ? "Saved resume attaches automatically" : "Will not be attached"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAttachStored((value) => !value)}
+                        className="btn btn--quiet btn--sm"
+                        aria-pressed={attachStored}
+                      >
+                        {attachStored ? "Don't attach" : "Attach"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => pdfInputRef.current?.click()}
+                        className="btn btn--quiet btn--sm w-9 px-0"
+                        aria-label="Attach a different PDF for this email"
+                        title="Use a different PDF for this email"
+                      >
+                        <Upload className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   <button
                     type="button"
@@ -547,7 +607,8 @@ export function Compose({
                     <span className="flex flex-col">
                       <span className="text-sm font-semibold text-ink">Attach resume PDF</span>
                       <span className="text-sm text-muted">
-                        Optional, up to 5&nbsp;MB, attached to this email only.
+                        Optional, up to 5&nbsp;MB. Save a resume PDF in the Resume tab to attach it
+                        automatically.
                       </span>
                     </span>
                   </button>
