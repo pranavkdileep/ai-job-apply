@@ -1,17 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "./legal.css";
-import { Brand } from "@/components/brand";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | AI Job Apply",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-dvh">
-      <div className="container flex h-[var(--banner-height)] items-center justify-between gap-4">
-        <Brand />
-        <ThemeToggle />
-      </div>
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader />
 
-      <main id="main" className="container pb-[var(--space-2xl)] pt-[var(--space-xl)]">
+      <main id="main" className="container flex-1 pb-[var(--space-2xl)] pt-[var(--space-xl)]">
         <article className="mx-auto max-w-[65ch]">
           <div className="mb-[var(--space-lg)]">
             <Link href="/" className="btn btn--quiet">
@@ -19,7 +21,7 @@ export default function PrivacyPolicy() {
             </Link>
           </div>
           <h1 className="text-display-s">Privacy Policy</h1>
-          <p className="mt-[var(--space-sm)] text-sm text-muted">Last updated: July 2026</p>
+          <p className="mt-[var(--space-sm)] text-sm text-muted">Last updated: December 2026</p>
 
           <div className="doc mt-[var(--space-lg)] text-md leading-[1.7] text-ink-2">
             <section className="hairline pt-[var(--space-lg)] first:border-t-0 first:pt-0">
@@ -156,7 +158,53 @@ export default function PrivacyPolicy() {
             </section>
 
             <section className="hairline pt-[var(--space-lg)]">
-              <h2 className="clause-head text-section break-words min-w-0 text-ink">9. Your Rights</h2>
+              <h2 className="clause-head text-section break-words min-w-0 text-ink">9. Advertising &amp; Cookies on Public Pages</h2>
+              <p className="mt-[var(--space-sm)]">
+                Our public pages (the home page for signed-out visitors, the guides, About, and Contact) may display
+                advertisements served by Google AdSense. Ads are never shown inside the signed-in workspace, and
+                your Google account data, Gmail data, resume, and application records are never used to select or
+                target ads.
+              </p>
+              <ul className="mt-[var(--space-sm)] list-disc space-y-2 pl-5">
+                <li>
+                  Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to
+                  this website or other websites.
+                </li>
+                <li>
+                  Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your
+                  visit to our site and/or other sites on the Internet.
+                </li>
+                <li>
+                  You can opt out of personalized advertising by visiting{" "}
+                  <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">
+                    Google Ads Settings
+                  </a>
+                  . You can also opt out of some third-party vendors&apos; use of cookies for personalized advertising at{" "}
+                  <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">
+                    aboutads.info
+                  </a>
+                  .
+                </li>
+                <li>
+                  Visitors in the European Economic Area, the United Kingdom, and Switzerland are asked for consent
+                  before ad cookies are used, and can change their choice at any time.
+                </li>
+                <li>
+                  To learn how Google uses data from sites that use its services, see{" "}
+                  <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">
+                    How Google uses information from sites or apps that use our services
+                  </a>
+                  .
+                </li>
+              </ul>
+              <p className="mt-[var(--space-sm)]">
+                Separately from advertising, we use a strictly necessary session cookie to keep you signed in and a
+                local-storage entry to remember your light/dark theme preference.
+              </p>
+            </section>
+
+            <section className="hairline pt-[var(--space-lg)]">
+              <h2 className="clause-head text-section break-words min-w-0 text-ink">10. Your Rights</h2>
               <ul className="mt-[var(--space-sm)] list-disc space-y-2 pl-5">
                 <li>You may request deletion of your account and all associated data at any time.</li>
                 <li>You may revoke Google access at any time via your{" "}
@@ -169,7 +217,7 @@ export default function PrivacyPolicy() {
             </section>
 
             <section className="hairline pt-[var(--space-lg)]">
-              <h2 className="clause-head text-section break-words min-w-0 text-ink">10. Contact</h2>
+              <h2 className="clause-head text-section break-words min-w-0 text-ink">11. Contact</h2>
               <p className="mt-[var(--space-sm)]">
                 For privacy-related questions or deletion requests, contact us at{" "}
                 <a href="mailto:pranavdileep10@gmail.com" className="font-semibold text-accent underline">
@@ -186,6 +234,7 @@ export default function PrivacyPolicy() {
           </div>
         </article>
       </main>
+      <SiteFooter />
     </div>
   );
 }

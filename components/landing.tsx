@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, Check } from "lucide-react";
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
+import { SiteFooter } from "./site-chrome";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   server_error:
@@ -85,18 +86,15 @@ const STEPS = [
 ];
 
 function GoogleButton({
-  onClick,
   label = "Continue with Google",
   prominent = false,
 }: {
-  onClick: () => void;
   label?: string;
   prominent?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <a
+      href="/api/auth/login"
       className={`btn ${prominent ? "" : "btn--quiet"}`}
     >
       <span className="flex h-5 w-5 items-center justify-center rounded-pill bg-paper">
@@ -121,19 +119,19 @@ function GoogleButton({
       </span>
       {label}
       {prominent && <ArrowRight className="h-4 w-4" />}
-    </button>
+    </a>
   );
 }
 
-export function Landing({
-  authError,
-  onLogin,
-}: {
-  authError: string | null;
-  onLogin: () => void;
-}) {
+export function Landing({ authError }: { authError: string | null }) {
   const [active, setActive] = useState(0);
   const panelRefs = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    if (authError && new URLSearchParams(window.location.search).has("auth_error")) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [authError]);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -171,12 +169,15 @@ export function Landing({
             <a className="transition-colors duration-[var(--dur-short)] hover:text-accent" href="#security">
               Security
             </a>
+            <Link className="transition-colors duration-[var(--dur-short)] hover:text-accent" href="/guides">
+              Guides
+            </Link>
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <button type="button" onClick={onLogin} className="btn btn--sm inline-flex">
+            <a href="/api/auth/login" className="btn btn--sm inline-flex">
               Sign in
-            </button>
+            </a>
           </div>
         </div>
       </header>
@@ -205,7 +206,7 @@ export function Landing({
             </p>
 
             <div className="mt-[var(--space-lg)] flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <GoogleButton onClick={onLogin} prominent />
+              <GoogleButton prominent />
               <a href="#how-it-works" className="btn btn--quiet">
                 See how it works
               </a>
@@ -350,27 +351,12 @@ export function Landing({
               Connect your Google account and send your first tailored application in under a
               minute.
             </p>
-            <GoogleButton onClick={onLogin} label="Get started with Google" prominent />
+            <GoogleButton label="Get started with Google" prominent />
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-rule py-[var(--space-xl)]">
-        <div className="container flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <Brand compact />
-            <p className="text-sm text-muted">© {new Date().getFullYear()} AI Job Apply</p>
-          </div>
-          <div className="flex items-center gap-6 text-sm font-semibold text-ink-2">
-            <Link href="/privacy" className="transition-colors duration-[var(--dur-short)] hover:text-accent">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="transition-colors duration-[var(--dur-short)] hover:text-accent">
-              Terms of Service
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

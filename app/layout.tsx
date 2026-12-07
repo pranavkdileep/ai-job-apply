@@ -1,7 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ADSENSE_CLIENT, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: "AI Job Apply | Apply smarter, land faster",
+    description:
+      "Turn any job post into a tailored application email, sent from your own Gmail.",
+  },
+  // Lets AdSense verify site ownership without loading any ad code.
+  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
   title: "AI Job Apply | Apply smarter, land faster",
   description:
     "Draft, tailor, and send job application emails powered by AI. Uses your Gmail account to send personalized applications directly. Requires Gmail send permission to deliver emails on your behalf.",

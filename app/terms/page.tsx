@@ -1,17 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "./legal.css";
-import { Brand } from "@/components/brand";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+
+export const metadata: Metadata = {
+  title: "Terms of Service | AI Job Apply",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsOfService() {
   return (
-    <div className="min-h-dvh">
-      <div className="container flex h-[var(--banner-height)] items-center justify-between gap-4">
-        <Brand />
-        <ThemeToggle />
-      </div>
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader />
 
-      <main id="main" className="container pb-[var(--space-2xl)] pt-[var(--space-xl)]">
+      <main id="main" className="container flex-1 pb-[var(--space-2xl)] pt-[var(--space-xl)]">
         <article className="mx-auto max-w-[65ch]">
           <div className="mb-[var(--space-lg)]">
             <Link href="/" className="btn btn--quiet">
@@ -112,6 +114,7 @@ export default function TermsOfService() {
           </div>
         </article>
       </main>
+      <SiteFooter />
     </div>
   );
 }
