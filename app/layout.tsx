@@ -14,7 +14,7 @@ export const metadata: Metadata = {
       "Turn any job post into a tailored application email, sent from your own Gmail.",
   },
   // Lets AdSense verify site ownership without loading any ad code.
-  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
+  other: { "google-adsense-account": ADSENSE_CLIENT },
   title: "AI Job Apply | Apply smarter, land faster",
   description:
     "Draft, tailor, and send job application emails powered by AI. Uses your Gmail account to send personalized applications directly. Requires Gmail send permission to deliver emails on your behalf.",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./legal.css";
+import { AdSenseScript } from "@/components/adsense";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const metadata: Metadata = {
@@ -115,6 +116,7 @@ export default function TermsOfService() {
         </article>
       </main>
       <SiteFooter />
+      <AdSenseScript />
     </div>
   );
 }

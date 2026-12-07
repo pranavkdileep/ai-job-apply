@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./legal.css";
+import { AdSenseScript } from "@/components/adsense";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const metadata: Metadata = {
@@ -160,7 +161,7 @@ export default function PrivacyPolicy() {
             <section className="hairline pt-[var(--space-lg)]">
               <h2 className="clause-head text-section break-words min-w-0 text-ink">9. Advertising &amp; Cookies on Public Pages</h2>
               <p className="mt-[var(--space-sm)]">
-                Our public pages (the home page for signed-out visitors, the guides, About, and Contact) may display
+                Our public pages (the home page for signed-out visitors, the guides, About, Contact, Privacy, and Terms) may display
                 advertisements served by Google AdSense. Ads are never shown inside the signed-in workspace, and
                 your Google account data, Gmail data, resume, and application records are never used to select or
                 target ads.
@@ -235,6 +236,7 @@ export default function PrivacyPolicy() {
         </article>
       </main>
       <SiteFooter />
+      <AdSenseScript />
     </div>
   );
 }
