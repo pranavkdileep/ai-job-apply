@@ -4,8 +4,8 @@
   "savedTokens": 0,
   "injectedPointers": [],
   "nudges": 0,
-  "promptAsks": 2,
-  "lastBillingUuid": "c14f3078-9020-4bfd-8ba4-d23551ebbbe0",
-  "inputCostMicros": 357338,
-  "inputTokensBilled": 975816
+  "promptAsks": 3,
+  "lastBillingUuid": "5acfb301-39a2-4f00-8fd8-d735becb5a1e",
+  "inputCostMicros": 564258,
+  "inputTokensBilled": 1160260
 }
